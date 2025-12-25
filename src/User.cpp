@@ -1,12 +1,14 @@
 #include "User.hpp"
 
-User::User() {
+User::User()
+{
     username = "";
     password = "";
     role = "";
 }
 
-User::User(string username, string password, string role) {
+User::User(string username, string password, string role)
+{
     this->username = username;
     this->password = password;
     this->role = role;

@@ -1,11 +1,13 @@
 #include "Command.hpp"
 
-Command::Command() {
+Command::Command()
+{
     method = "";
     name = "";
 }
 
-Command::Command(string method, string name, map<string,string> args) {
+Command::Command(string method, string name, map<string, string> args)
+{
     this->method = method;
     this->name = name;
     this->args = args;
@@ -13,4 +15,4 @@ Command::Command(string method, string name, map<string,string> args) {
 
 string Command::getMethod() const { return method; }
 string Command::getName() const { return name; }
-map<string,string> Command::getArgs() const { return args; }
+map<string, string> Command::getArgs() const { return args; }

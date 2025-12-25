@@ -1,5 +1,5 @@
 #include "Ingredient.hpp"
-#include "constants.h"
+#include "constants.hpp"
 
 Ingredient::Ingredient() {
     name = EmptyString;

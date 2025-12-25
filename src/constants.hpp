@@ -4,7 +4,6 @@
 #include <string>
 using namespace std;
 
-// Strings
 const string EmptyString = "";
 
 const string CategoryVegetables = "Vegetables";
@@ -75,7 +74,6 @@ const string RefrigeratorInventorySuffix = ":\n";
 const string RefrigeratorStatusType = "refrigerator_status";
 
 
-// Integers
 const int DefaultIntValue = 0;
 const int CaloriesVegetables = 25;
 const int CaloriesFruits = 50;
@@ -93,7 +91,7 @@ const int MaxRecommendations = 3;
 
 const int HugeCost = 1000000000;
 
-#endif // CONSTANTS_H
+#endif 
 
 
 

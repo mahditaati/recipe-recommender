@@ -6,19 +6,20 @@
 
 using namespace std;
 
-class Command {
+class Command
+{
 public:
     Command();
-    Command(string method, string name, map<string,string> args);
+    Command(string method, string name, map<string, string> args);
 
     string getMethod() const;
     string getName() const;
-    map<string,string> getArgs() const;
+    map<string, string> getArgs() const;
 
 private:
     string method;
     string name;
-    map<string,string> args;
+    map<string, string> args;
 };
 
 #endif

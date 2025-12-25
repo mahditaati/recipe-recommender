@@ -4,7 +4,8 @@
 #include <string>
 using namespace std;
 
-class Ingredient {
+class Ingredient
+{
 public:
     Ingredient();
     Ingredient(string name, string category, int price);

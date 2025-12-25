@@ -1,11 +1,13 @@
 #include "Recipe.hpp"
 #include "Utils.hpp"
 
-Recipe::Recipe() {
+Recipe::Recipe()
+{
     name = "";
 }
 
-Recipe::Recipe(string name, map<string,int> ingredients, vector<pair<string,int>> ordered, vector<string> steps) {
+Recipe::Recipe(string name, map<string, int> ingredients, vector<pair<string, int>> ordered, vector<string> steps)
+{
     this->name = name;
     this->ingredients = ingredients;
     this->ingredientsOrdered = ordered;
@@ -13,39 +15,48 @@ Recipe::Recipe(string name, map<string,int> ingredients, vector<pair<string,int>
 }
 
 string Recipe::getName() const { return name; }
-map<string,int> Recipe::getIngredients() const { return ingredients; }
-vector<pair<string,int>> Recipe::getIngredientsOrdered() const { return ingredientsOrdered; }
+map<string, int> Recipe::getIngredients() const { return ingredients; }
+vector<pair<string, int>> Recipe::getIngredientsOrdered() const { return ingredientsOrdered; }
 vector<string> Recipe::getSteps() const { return steps; }
 
-Recipe Recipe::fromCSV(string line) {
+Recipe Recipe::fromCSV(string line)
+{
     vector<string> cols = split(line, ',');
-    if(cols.size() < 3) return Recipe();
+    if (cols.size() < 3)
+        return Recipe();
 
     string name = cols[0];
     string ingStr = cols[1];
     string stepStr = cols[2];
 
-    if(stepStr.size() > 0 && stepStr[stepStr.size() - 1] == '\r')
+    if (stepStr.size() > 0 && stepStr[stepStr.size() - 1] == '\r')
         stepStr = stepStr.substr(0, stepStr.size() - 1);
 
-    vector<pair<string,int>> ordered;
-    map<string,int> ingMap;
+    vector<pair<string, int>> ordered;
+    map<string, int> ingMap;
 
     vector<string> items = split(ingStr, ';');
 
-    for(string item : items) {
+    for (string item : items)
+    {
         vector<string> p = split(item, ':');
-        if(p.size() != 2) return Recipe();
-        if(p[0] == "" || p[1] == "") return Recipe();
+        if (p.size() != 2)
+            return Recipe();
+        if (p[0] == "" || p[1] == "")
+            return Recipe();
 
         bool ok = true;
-        for(char c : p[1]) {
-            if(c < '0' || c > '9') ok = false;
+        for (char c : p[1])
+        {
+            if (c < '0' || c > '9')
+                ok = false;
         }
-        if(!ok) return Recipe();
+        if (!ok)
+            return Recipe();
 
         int amount = stoi(p[1]);
-        if(amount <= 0) return Recipe();
+        if (amount <= 0)
+            return Recipe();
 
         ordered.push_back({p[0], amount});
         ingMap[p[0]] = amount;

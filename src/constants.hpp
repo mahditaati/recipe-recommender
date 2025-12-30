@@ -72,7 +72,20 @@ const string RefrigeratorInventoryPrefix = "Refrigerator inventory for user ";
 const string RefrigeratorInventorySuffix = ":\n";
 
 const string RefrigeratorStatusType = "refrigerator_status";
-
+const string RecipeNameLike = "like";
+const string RecipeKey = "recipe";
+const string RecommenderMostLikedLine = "4. Most-liked based recommender";
+const string MostLikedBasedRecommender = "Most-liked based recommender";
+const string RecipeNameAddRecommender = "add_recommender";
+const string RecipeNameSuggestion = "suggestion";
+const string AddIngredientAction = "add_ingredient";
+const string IngredientKey = "ingredient";
+const string ModifyIngredientAction = "modify_ingredient";
+const string MostLikedReportType = "most_liked";
+const string CountKey = "count";
+const string ChefNoRecipeMessage = "This chef has no recipe.";
+const string LikesSuffix = " likes";
+const string DotSpace = ". ";
 
 const int DefaultIntValue = 0;
 const int CaloriesVegetables = 25;
@@ -91,7 +104,4 @@ const int MaxRecommendations = 3;
 
 const int HugeCost = 1000000000;
 
-#endif 
-
-
-
+#endif

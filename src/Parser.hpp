@@ -8,14 +8,15 @@
 
 using namespace std;
 
-class Parser {
+class Parser
+{
 public:
     static bool parseLine(string line, Command &cmd);
 
 private:
     static string trim(string s);
     static vector<string> tokenize(string s, bool &ok);
-    static map<string,string> parseArgs(const vector<string> &tokens, int startIndex, bool &ok);
+    static map<string, string> parseArgs(const vector<string> &tokens, int startIndex, bool &ok);
 };
 
 #endif

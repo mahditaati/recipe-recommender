@@ -122,9 +122,28 @@ bool Parser::parseLine(string line, Command &cmd)
     string name = tokens[1];
 
     bool argsOk;
-    map<string, string> args = parseArgs(tokens, qIndex + 1, argsOk);
-    if (!argsOk)
-        return false;
+    map<string, string> args;
+
+    if (name == "suggestion")
+    {
+        if (qIndex + 1 >= (int)tokens.size())
+            return false;
+
+        string action = tokens[qIndex + 1];
+        args[action] = "1";
+
+        args = parseArgs(tokens, qIndex + 2, argsOk);
+        if (!argsOk)
+            return false;
+
+        args[action] = "1";
+    }
+    else
+    {
+        args = parseArgs(tokens, qIndex + 1, argsOk);
+        if (!argsOk)
+            return false;
+    }
 
     cmd = Command(method, name, args);
     return true;

@@ -4,6 +4,8 @@
 Recipe::Recipe()
 {
     name = "";
+    likes = 0;
+    owner = "";
 }
 
 Recipe::Recipe(string name, map<string, int> ingredients, vector<pair<string, int>> ordered, vector<string> steps)
@@ -12,12 +14,20 @@ Recipe::Recipe(string name, map<string, int> ingredients, vector<pair<string, in
     this->ingredients = ingredients;
     this->ingredientsOrdered = ordered;
     this->steps = steps;
+    this->likes = 0;
+    this->owner = "";
 }
 
 string Recipe::getName() const { return name; }
 map<string, int> Recipe::getIngredients() const { return ingredients; }
 vector<pair<string, int>> Recipe::getIngredientsOrdered() const { return ingredientsOrdered; }
 vector<string> Recipe::getSteps() const { return steps; }
+
+int Recipe::getLikes() const { return likes; }
+void Recipe::addLike() { likes++; }
+
+string Recipe::getOwner() const { return owner; }
+void Recipe::setOwner(string owner) { this->owner = owner; }
 
 Recipe Recipe::fromCSV(string line)
 {

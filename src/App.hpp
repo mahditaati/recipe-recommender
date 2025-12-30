@@ -8,6 +8,8 @@
 #include "Recipe.hpp"
 #include "User.hpp"
 #include "Command.hpp"
+#include "CustomRecommender.hpp"
+#include "Suggestion.hpp"
 
 using namespace std;
 
@@ -71,6 +73,28 @@ private:
     string handleGetReport(const Command &cmd);
     string handleRefrigeratorStatusReport() const;
     bool canCook(const Recipe &r) const;
+    Recipe *findRecipeByName(string name);
+    string handleLike(const Command &cmd);
+    vector<Recipe> getMostLikedRecommendations() const;
+    map<string, vector<CustomRecommender>> customRecs;
+    string handleAddRecommender(const Command &cmd);
+
+    bool customRecommenderExists(string username, string recName) const;
+    CustomRecommender *findCustomRecommender(string username, string recName);
+
+    vector<string> parseCustomIngredientsList(string s, bool &ok) const;
+
+    int customMatchScore(const Recipe &r, const vector<string> &list) const;
+    vector<Recipe> getCustomRecommendations(const vector<string> &list) const;
+    vector<Suggestion> suggestions;
+    string handleSuggestion(const Command &cmd);
+    string handleAddIngredientSuggestion(const Command &cmd);
+
+    bool recipeHasIngredient(const Recipe &r, string ingName) const;
+    string handleModifyIngredientSuggestion(const Command &cmd);
+
+    string handleMostLikedReport(const Command &cmd);
+    vector<Recipe> getChefRecipesSortedByLikes(string chefUsername) const;
 };
 
 #endif

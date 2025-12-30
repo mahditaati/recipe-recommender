@@ -334,6 +334,8 @@ string App::handleAddRecipe(const Command &cmd)
     }
 
     Recipe newRecipe(title, ingMap, ordered, steps);
+    newRecipe.setOwner(currentUser.getUsername());
+
     recipes.push_back(newRecipe);
 
     return OK;
@@ -405,6 +407,9 @@ string App::handleGetRecommenders(const Command &cmd)
     out += RecommenderMatchLine;
     out += RecommenderCostLine;
     out += RecommenderCalorieLine;
+    out += Newline;
+    out += RecommenderMostLikedLine;
+
     return out;
 }
 
@@ -441,6 +446,23 @@ string App::handleGetRecommendations(const Command &cmd)
     {
         recs = getCalorieRecommendations();
         out = CalorieBasedRecommender + Newline;
+    }
+    else if (recName == MostLikedBasedRecommender)
+    {
+        recs = getMostLikedRecommendations();
+        out = MostLikedBasedRecommender + Newline;
+    }
+
+    else
+    {
+        return NotFound;
+    }
+
+    CustomRecommender *cr = findCustomRecommender(currentUser.getUsername(), recName);
+    if (cr != NULL)
+    {
+        recs = getCustomRecommendations(cr->getIngredients());
+        out = recName + Newline;
     }
     else
     {
@@ -728,6 +750,13 @@ string App::handleGetReport(const Command &cmd)
         return BadRequest;
 
     string type = args[TypeKey];
+    if (type == MostLikedReportType)
+    {
+        if (currentUser.getRole() != Chef)
+            return PermissionDenied;
+
+        return handleMostLikedReport(cmd);
+    }
 
     if (type == RefrigeratorStatusType)
     {
@@ -735,6 +764,432 @@ string App::handleGetReport(const Command &cmd)
     }
 
     return NotFound;
+}
+
+Recipe *App::findRecipeByName(string name)
+{
+    for (int i = 0; i < (int)recipes.size(); i++)
+    {
+        if (recipes[i].getName() == name)
+            return &recipes[i];
+    }
+    return NULL;
+}
+
+string App::handleLike(const Command &cmd)
+{
+    if (!loggedIn)
+        return PermissionDenied;
+    if (currentUser.getRole() != Visitor)
+        return PermissionDenied;
+    if (cmd.getMethod() != POST)
+        return NotFound;
+
+    map<string, string> args = cmd.getArgs();
+    if (args.find(RecipeKey) == args.end())
+        return BadRequest;
+
+    string recipeRaw = args[RecipeKey];
+    if (!isValidQuoted(recipeRaw))
+        return BadRequest;
+
+    string recipeName = removeQuotes(recipeRaw);
+    if (recipeName == EmptyString)
+        return BadRequest;
+
+    Recipe *r = findRecipeByName(recipeName);
+    if (r == NULL)
+        return NotFound;
+
+    r->addLike();
+    return OK;
+}
+
+vector<Recipe> App::getMostLikedRecommendations() const
+{
+    vector<Recipe> result = recipes;
+
+    for (int i = 0; i < (int)result.size(); i++)
+    {
+        for (int j = i + One; j < (int)result.size(); j++)
+        {
+            int l1 = result[i].getLikes();
+            int l2 = result[j].getLikes();
+
+            if (l2 > l1)
+            {
+                Recipe temp = result[i];
+                result[i] = result[j];
+                result[j] = temp;
+            }
+            else if (l1 == l2)
+            {
+                if (result[j].getName() > result[i].getName())
+                {
+                    Recipe temp = result[i];
+                    result[i] = result[j];
+                    result[j] = temp;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+vector<string> App::parseCustomIngredientsList(string s, bool &ok) const
+{
+    vector<string> result;
+    ok = true;
+
+    if (s == EmptyString)
+    {
+        ok = false;
+        return result;
+    }
+
+    vector<string> items = split(s, ';');
+    if (items.size() == DefaultIntValue)
+    {
+        ok = false;
+        return vector<string>();
+    }
+
+    for (string item : items)
+    {
+        if (item == EmptyString)
+        {
+            ok = false;
+            return vector<string>();
+        }
+        result.push_back(item);
+    }
+
+    return result;
+}
+
+bool App::customRecommenderExists(string username, string recName) const
+{
+    if (customRecs.find(username) == customRecs.end())
+        return false;
+
+    vector<CustomRecommender> v = customRecs.at(username);
+    for (int i = 0; i < (int)v.size(); i++)
+    {
+        if (v[i].getName() == recName)
+            return true;
+    }
+    return false;
+}
+
+CustomRecommender *App::findCustomRecommender(string username, string recName)
+{
+    if (customRecs.find(username) == customRecs.end())
+        return NULL;
+
+    for (int i = 0; i < (int)customRecs[username].size(); i++)
+    {
+        if (customRecs[username][i].getName() == recName)
+            return &customRecs[username][i];
+    }
+    return NULL;
+}
+
+string App::handleAddRecommender(const Command &cmd)
+{
+    if (!loggedIn)
+        return PermissionDenied;
+    if (currentUser.getRole() != Visitor)
+        return PermissionDenied;
+    if (cmd.getMethod() != POST)
+        return NotFound;
+
+    map<string, string> args = cmd.getArgs();
+
+    if (args.find(NameKey) == args.end())
+        return BadRequest;
+    if (args.find(IngredientsKey) == args.end())
+        return BadRequest;
+
+    string nameRaw = args[NameKey];
+    string ingRaw = args[IngredientsKey];
+
+    if (!isValidQuoted(nameRaw))
+        return BadRequest;
+    if (!isValidQuoted(ingRaw))
+        return BadRequest;
+
+    string recName = removeQuotes(nameRaw);
+    string listStr = removeQuotes(ingRaw);
+
+    if (recName == EmptyString || listStr == EmptyString)
+        return BadRequest;
+
+    if (customRecommenderExists(currentUser.getUsername(), recName))
+        return AlreadyExists;
+
+    bool ok;
+    vector<string> list = parseCustomIngredientsList(listStr, ok);
+    if (!ok)
+        return BadRequest;
+
+    for (string ing : list)
+    {
+        if (!ingredientExists(ing))
+            return NotFound;
+    }
+
+    CustomRecommender cr(recName, list);
+    customRecs[currentUser.getUsername()].push_back(cr);
+
+    return OK;
+}
+
+int App::customMatchScore(const Recipe &r, const vector<string> &list) const
+{
+    int score = DefaultIntValue;
+    map<string, int> ings = r.getIngredients();
+
+    for (int i = 0; i < (int)list.size(); i++)
+    {
+        if (ings.find(list[i]) != ings.end())
+            score++;
+    }
+
+    return score;
+}
+
+vector<Recipe> App::getCustomRecommendations(const vector<string> &list) const
+{
+    vector<Recipe> result;
+
+    for (int i = 0; i < (int)recipes.size(); i++)
+    {
+        if (customMatchScore(recipes[i], list) > DefaultIntValue)
+            result.push_back(recipes[i]);
+    }
+
+    for (int i = 0; i < (int)result.size(); i++)
+    {
+        for (int j = i + One; j < (int)result.size(); j++)
+        {
+            int s1 = customMatchScore(result[i], list);
+            int s2 = customMatchScore(result[j], list);
+
+            if (s2 > s1)
+            {
+                Recipe temp = result[i];
+                result[i] = result[j];
+                result[j] = temp;
+            }
+            else if (s1 == s2)
+            {
+                if (result[j].getName() > result[i].getName())
+                {
+                    Recipe temp = result[i];
+                    result[i] = result[j];
+                    result[j] = temp;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+bool App::recipeHasIngredient(const Recipe &r, string ingName) const
+{
+    map<string, int> ings = r.getIngredients();
+    return ings.find(ingName) != ings.end();
+}
+
+string App::handleSuggestion(const Command &cmd)
+{
+    if (!loggedIn)
+        return PermissionDenied;
+    if (currentUser.getRole() != Visitor)
+        return PermissionDenied;
+    if (cmd.getMethod() != POST)
+        return NotFound;
+
+    map<string, string> args = cmd.getArgs();
+
+    if (args.find(AddIngredientAction) != args.end())
+        return handleAddIngredientSuggestion(cmd);
+
+    if (args.find(ModifyIngredientAction) != args.end())
+        return handleModifyIngredientSuggestion(cmd);
+
+    return NotFound;
+}
+
+string App::handleAddIngredientSuggestion(const Command &cmd)
+{
+    map<string, string> args = cmd.getArgs();
+
+    if (args.find(RecipeKey) == args.end())
+        return BadRequest;
+    if (args.find(IngredientKey) == args.end())
+        return BadRequest;
+    if (args.find(AmountKey) == args.end())
+        return BadRequest;
+
+    string recipeRaw = args[RecipeKey];
+    string ingRaw = args[IngredientKey];
+    string amountStr = args[AmountKey];
+
+    if (!isValidQuoted(recipeRaw))
+        return BadRequest;
+    if (!isValidQuoted(ingRaw))
+        return BadRequest;
+
+    string recipeName = removeQuotes(recipeRaw);
+    string ingName = removeQuotes(ingRaw);
+
+    if (recipeName == EmptyString || ingName == EmptyString || amountStr == EmptyString)
+        return BadRequest;
+
+    if (!isNumber(amountStr))
+        return BadRequest;
+
+    int amount = stoi(amountStr);
+    if (amount <= DefaultIntValue)
+        return BadRequest;
+
+    Recipe *r = findRecipeByName(recipeName);
+    if (r == NULL)
+        return NotFound;
+
+    if (!recipeHasIngredient(*r, ingName))
+        return BadRequest;
+
+    Suggestion s(currentUser.getUsername(), AddIngredientAction, recipeName, ingName, amount);
+    suggestions.push_back(s);
+
+    return OK;
+}
+
+string App::handleModifyIngredientSuggestion(const Command &cmd)
+{
+    map<string, string> args = cmd.getArgs();
+
+    if (args.find(RecipeKey) == args.end())
+        return BadRequest;
+    if (args.find(IngredientKey) == args.end())
+        return BadRequest;
+    if (args.find(AmountKey) == args.end())
+        return BadRequest;
+
+    string recipeRaw = args[RecipeKey];
+    string ingRaw = args[IngredientKey];
+    string amountStr = args[AmountKey];
+
+    if (!isValidQuoted(recipeRaw))
+        return BadRequest;
+    if (!isValidQuoted(ingRaw))
+        return BadRequest;
+
+    string recipeName = removeQuotes(recipeRaw);
+    string ingName = removeQuotes(ingRaw);
+
+    if (recipeName == EmptyString || ingName == EmptyString || amountStr == EmptyString)
+        return BadRequest;
+
+    if (!isNumber(amountStr))
+        return BadRequest;
+
+    int amount = stoi(amountStr);
+    if (amount <= DefaultIntValue)
+        return BadRequest;
+
+    Recipe *r = findRecipeByName(recipeName);
+    if (r == NULL)
+        return NotFound;
+
+    if (!ingredientExists(ingName))
+        return NotFound;
+
+    Suggestion s(currentUser.getUsername(), ModifyIngredientAction, recipeName, ingName, amount);
+    suggestions.push_back(s);
+
+    return OK;
+}
+
+vector<Recipe> App::getChefRecipesSortedByLikes(string chefUsername) const
+{
+    vector<Recipe> result;
+
+    for (int i = 0; i < (int)recipes.size(); i++)
+    {
+        if (recipes[i].getOwner() == chefUsername)
+            result.push_back(recipes[i]);
+    }
+
+    for (int i = 0; i < (int)result.size(); i++)
+    {
+        for (int j = i + One; j < (int)result.size(); j++)
+        {
+            int l1 = result[i].getLikes();
+            int l2 = result[j].getLikes();
+
+            if (l2 > l1)
+            {
+                Recipe temp = result[i];
+                result[i] = result[j];
+                result[j] = temp;
+            }
+            else if (l1 == l2)
+            {
+                if (result[j].getName() > result[i].getName())
+                {
+                    Recipe temp = result[i];
+                    result[i] = result[j];
+                    result[j] = temp;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+string App::handleMostLikedReport(const Command &cmd)
+{
+    map<string, string> args = cmd.getArgs();
+
+    int limit = -1;
+
+    if (args.find(CountKey) != args.end())
+    {
+        string cntStr = args[CountKey];
+        if (!isNumber(cntStr))
+            return BadRequest;
+
+        int c = stoi(cntStr);
+        if (c <= DefaultIntValue)
+            return BadRequest;
+
+        limit = c;
+    }
+
+    vector<Recipe> list = getChefRecipesSortedByLikes(currentUser.getUsername());
+
+    if (list.size() == DefaultIntValue)
+        return ChefNoRecipeMessage;
+
+    if (limit == -1 || limit > (int)list.size())
+        limit = (int)list.size();
+
+    string out = EmptyString;
+
+    for (int i = 0; i < limit; i++)
+    {
+        out += to_string(i + One) + DotSpace + list[i].getName() + ": " + to_string(list[i].getLikes()) + LikesSuffix;
+        if (i != limit - One)
+            out += Newline;
+    }
+
+    return out;
 }
 
 string App::handleCommand(const Command &cmd)
@@ -755,6 +1210,12 @@ string App::handleCommand(const Command &cmd)
         return handleGetRecommendations(cmd);
     if (cmd.getName() == RecipeNameReport)
         return handleGetReport(cmd);
+    if (cmd.getName() == RecipeNameLike)
+        return handleLike(cmd);
+    if (cmd.getName() == RecipeNameAddRecommender)
+        return handleAddRecommender(cmd);
+    if (cmd.getName() == RecipeNameSuggestion)
+        return handleSuggestion(cmd);
 
     return NotFound;
 }

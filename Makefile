@@ -3,7 +3,7 @@ CXXFLAGS = -std=c++20 -Wall -Wextra -O2
 
 SRC_DIR = src
 BUILD_DIR = build
-TARGET = UTCook
+TARGET = UTWhat2Cook
 
 SRCS = $(wildcard $(SRC_DIR)/*.cpp)
 OBJS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRCS))

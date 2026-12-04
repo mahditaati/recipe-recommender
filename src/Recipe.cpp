@@ -28,11 +28,16 @@ vector<string> Recipe::getSteps() const { return steps; }
 int Recipe::calculateCalories(const map<string, Ingredient> &allIngredients) const
 {
     int total = 0;
-    for (const auto &[ingName, amount] : ingredients)
+
+    for (auto it = ingredients.begin(); it != ingredients.end(); it++)
     {
-        if (allIngredients.find(ingName) != allIngredients.end())
-            total += allIngredients.at(ingName).getTotalCalories(amount);
+        string name = it->first;
+        int amount = it->second;
+
+        if (allIngredients.find(name) != allIngredients.end())
+            total += allIngredients.at(name).getTotalCalories(amount);
     }
+
     return total;
 }
 

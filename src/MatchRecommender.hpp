@@ -3,7 +3,6 @@
 
 #include "Recommender.hpp"
 
-// Fewest missing ingredients first (the amount in the fridge does not matter).
 class MatchRecommender : public Recommender
 {
 public:

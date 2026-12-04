@@ -3,7 +3,6 @@
 
 #include "Recommender.hpp"
 
-// Lowest cost of the missing amounts first.
 class CostRecommender : public Recommender
 {
 public:

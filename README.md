@@ -2,8 +2,8 @@
 
 [![build](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml/badge.svg)](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml)
 
-A command-line recipe system in C++20. Chefs add recipes, and visitors fill their own
-fridge and get recipe suggestions from several recommenders.
+A command-line recipe app in C++20. Chefs add recipes, visitors add what they have
+in their fridge and get recipe suggestions.
 It started as the final project of the Advanced Programming course at the University of Tehran (Fall 2025).
 
 ## Features
@@ -19,7 +19,7 @@ It started as the final project of the Advanced Programming course at the Univer
 - Custom recommenders: a visitor picks a list of ingredients, and recipes that use more of them come first
 - Visitors like recipes and suggest changes to them (add an ingredient or change an amount)
 - Reports: fridge inventory for visitors, most liked recipes for chefs
-- Clear error responses: `Bad Request`, `Not Found`, `Permission Denied`, `Already Exists`
+- Error responses: `Bad Request`, `Not Found`, `Permission Denied`, `Already Exists`
 
 Ties are always broken by recipe name in descending order.
 

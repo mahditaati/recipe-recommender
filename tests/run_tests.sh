@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Runs every test in tests/<name>/ with the sample data in data/
-# and compares the output with tests/<name>/expected.txt.
-# Usage: tests/run_tests.sh <path to executable>
+# usage: tests/run_tests.sh <executable>
 
 BIN="${1:-./recipe-recommender}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

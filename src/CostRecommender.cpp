@@ -10,8 +10,13 @@ int CostRecommender::missingCost(const Recipe &r,
                                  const map<string, int> &fridge) const
 {
     int total = 0;
-    for (const auto &[ingName, need] : r.getIngredients())
+    map<string, int> ings = r.getIngredients();
+
+    for (auto it = ings.begin(); it != ings.end(); it++)
     {
+        string ingName = it->first;
+        int need = it->second;
+
         int have = 0;
         if (fridge.find(ingName) != fridge.end())
             have = fridge.at(ingName);
@@ -20,6 +25,7 @@ int CostRecommender::missingCost(const Recipe &r,
         if (missing > 0)
             total += missing * ingredients.at(ingName).getPrice();
     }
+
     return total;
 }
 

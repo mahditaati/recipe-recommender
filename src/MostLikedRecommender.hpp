@@ -3,7 +3,6 @@
 
 #include "Recommender.hpp"
 
-// Most liked recipes first.
 class MostLikedRecommender : public Recommender
 {
 public:

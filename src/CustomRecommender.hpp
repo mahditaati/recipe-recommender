@@ -3,8 +3,6 @@
 
 #include "Recommender.hpp"
 
-// Recipes that use the most of the chosen ingredients first;
-// recipes that use none of them are left out.
 class CustomRecommender : public Recommender
 {
 public:

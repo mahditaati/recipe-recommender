@@ -8,11 +8,14 @@ MatchRecommender::MatchRecommender() : Recommender(MatchBasedRecommender) {}
 int MatchRecommender::missingIngredientCount(const Recipe &r, const map<string, int> &fridge) const
 {
     int missing = 0;
-    for (const auto &[ingName, amount] : r.getIngredients())
+    map<string, int> ings = r.getIngredients();
+
+    for (auto it = ings.begin(); it != ings.end(); it++)
     {
-        if (fridge.find(ingName) == fridge.end())
+        if (fridge.find(it->first) == fridge.end())
             missing++;
     }
+
     return missing;
 }
 

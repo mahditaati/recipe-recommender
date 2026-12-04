@@ -3,7 +3,6 @@
 
 #include "Recommender.hpp"
 
-// Lowest total calories first.
 class CalorieRecommender : public Recommender
 {
 public:

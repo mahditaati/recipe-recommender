@@ -1,5 +1,7 @@
 # Recipe Recommender
 
+[![build](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml/badge.svg)](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml)
+
 A command-line recipe system in C++20. Chefs add recipes, and visitors fill their own
 fridge and get recipe suggestions from several recommenders.
 It started as the final project of the Advanced Programming course at the University of Tehran (Fall 2025).

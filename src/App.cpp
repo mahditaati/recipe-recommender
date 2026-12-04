@@ -1,6 +1,10 @@
 #include "App.hpp"
 #include "Utils.hpp"
 #include "constants.hpp"
+#include "MatchRecommender.hpp"
+#include "CostRecommender.hpp"
+#include "CalorieRecommender.hpp"
+#include "MostLikedRecommender.hpp"
 #include <algorithm>
 #include <fstream>
 #include <stdexcept>
@@ -10,6 +14,11 @@ using namespace std;
 App::App()
 {
     loggedIn = false;
+
+    builtInRecommenders.push_back(make_unique<MatchRecommender>());
+    builtInRecommenders.push_back(make_unique<CostRecommender>());
+    builtInRecommenders.push_back(make_unique<CalorieRecommender>());
+    builtInRecommenders.push_back(make_unique<MostLikedRecommender>());
 }
 
 void App::addIngredient(string name, string category, int price)
@@ -341,8 +350,9 @@ string App::handleGetRecommenders(const Command &)
     if (currentUser.getRole() != Visitor)
         return PermissionDenied;
 
-    vector<string> names = {MatchBasedRecommender, CostBasedRecommender,
-                            CalorieBasedRecommender, MostLikedBasedRecommender};
+    vector<string> names;
+    for (const auto &rec : builtInRecommenders)
+        names.push_back(rec->getName());
     if (customRecs.find(currentUser.getUsername()) != customRecs.end())
     {
         for (const CustomRecommender &cr : customRecs.at(currentUser.getUsername()))
@@ -361,6 +371,26 @@ string App::handleGetRecommenders(const Command &)
     return out;
 }
 
+const Recommender *App::findRecommender(string name) const
+{
+    for (const auto &rec : builtInRecommenders)
+    {
+        if (rec->getName() == name)
+            return rec.get();
+    }
+
+    auto userRecs = customRecs.find(currentUser.getUsername());
+    if (userRecs != customRecs.end())
+    {
+        for (const CustomRecommender &cr : userRecs->second)
+        {
+            if (cr.getName() == name)
+                return &cr;
+        }
+    }
+    return nullptr;
+}
+
 string App::handleGetRecommendations(const Command &cmd)
 {
     if (!loggedIn)
@@ -377,23 +407,11 @@ string App::handleGetRecommendations(const Command &cmd)
         return BadRequest;
     string recName = removeQuotes(recRaw);
 
-    vector<Recipe> recs;
+    const Recommender *recommender = findRecommender(recName);
+    if (recommender == nullptr)
+        return NotFound;
 
-    if (recName == MatchBasedRecommender)
-        recs = getMatchRecommendations();
-    else if (recName == CostBasedRecommender)
-        recs = getCostRecommendations();
-    else if (recName == CalorieBasedRecommender)
-        recs = getCalorieRecommendations();
-    else if (recName == MostLikedBasedRecommender)
-        recs = getMostLikedRecommendations();
-    else
-    {
-        CustomRecommender *cr = findCustomRecommender(currentUser.getUsername(), recName);
-        if (cr == nullptr)
-            return NotFound;
-        recs = getCustomRecommendations(cr->getIngredients());
-    }
+    vector<Recipe> recs = recommender->recommend(recipes, ingredients, currentFridge());
 
     string out = recName + Newline;
     int limit = min((int)recs.size(), MaxRecommendations);
@@ -406,57 +424,6 @@ string App::handleGetRecommendations(const Command &cmd)
     }
 
     return out;
-}
-
-int App::missingIngredientCount(const Recipe &r) const
-{
-    int missing = 0;
-    for (const auto &[ingName, amount] : r.getIngredients())
-    {
-        if (currentFridge().find(ingName) == currentFridge().end())
-            missing++;
-    }
-    return missing;
-}
-
-vector<Recipe> App::getMatchRecommendations() const
-{
-    vector<Recipe> result = recipes;
-    sortRecipes(result, [this](const Recipe &r)
-                { return missingIngredientCount(r); });
-    return result;
-}
-
-void App::sortRecipes(vector<Recipe> &list, const function<int(const Recipe &)> &key)
-{
-    // lower key first; on equal keys, names in descending order
-    stable_sort(list.begin(), list.end(), [&key](const Recipe &a, const Recipe &b)
-                {
-                    int ka = key(a);
-                    int kb = key(b);
-                    if (ka != kb)
-                        return ka < kb;
-                    return a.getName() > b.getName();
-                });
-}
-
-int App::calculateRecipeCalories(const Recipe &r) const
-{
-    int total = 0;
-    map<string, int> ings = r.getIngredients();
-
-    for (auto it = ings.begin(); it != ings.end(); it++)
-    {
-        string name = it->first;
-        int amount = it->second;
-
-        if (ingredients.find(name) != ingredients.end())
-        {
-            total += ingredients.at(name).getTotalCalories(amount);
-        }
-    }
-
-    return total;
 }
 
 string App::buildRecipeOutput(const Recipe &r) const
@@ -476,7 +443,7 @@ string App::buildRecipeOutput(const Recipe &r) const
     }
     out += SpaceNewline;
 
-    out += CaloriesLabel + to_string(calculateRecipeCalories(r)) + Newline;
+    out += CaloriesLabel + to_string(r.calculateCalories(ingredients)) + Newline;
 
     out += StepsLabel;
     vector<string> steps = r.getSteps();
@@ -489,46 +456,6 @@ string App::buildRecipeOutput(const Recipe &r) const
     }
 
     return out;
-}
-
-int App::missingCost(const Recipe &r) const
-{
-    int total = 0;
-    map<string, int> ings = r.getIngredients();
-
-    for (auto it = ings.begin(); it != ings.end(); it++)
-    {
-        string ingName = it->first;
-        int need = it->second;
-
-        int have = 0;
-        if (currentFridge().find(ingName) != currentFridge().end())
-            have = currentFridge().at(ingName);
-
-        int missing = need - have;
-        if (missing > 0)
-        {
-            total += missing * ingredients.at(ingName).getPrice();
-        }
-    }
-
-    return total;
-}
-
-vector<Recipe> App::getCostRecommendations() const
-{
-    vector<Recipe> result = recipes;
-    sortRecipes(result, [this](const Recipe &r)
-                { return missingCost(r); });
-    return result;
-}
-
-vector<Recipe> App::getCalorieRecommendations() const
-{
-    vector<Recipe> result = recipes;
-    sortRecipes(result, [this](const Recipe &r)
-                { return calculateRecipeCalories(r); });
-    return result;
 }
 
 string App::handleRefrigeratorStatusReport() const
@@ -616,14 +543,6 @@ string App::handleLike(const Command &cmd)
     return OK;
 }
 
-vector<Recipe> App::getMostLikedRecommendations() const
-{
-    vector<Recipe> result = recipes;
-    sortRecipes(result, [](const Recipe &r)
-                { return -r.getLikes(); });
-    return result;
-}
-
 vector<string> App::parseCustomIngredientsList(string s, bool &ok) const
 {
     vector<string> result;
@@ -667,19 +586,6 @@ bool App::customRecommenderExists(string username, string recName) const
             return true;
     }
     return false;
-}
-
-CustomRecommender *App::findCustomRecommender(string username, string recName)
-{
-    if (customRecs.find(username) == customRecs.end())
-        return nullptr;
-
-    for (int i = 0; i < (int)customRecs[username].size(); i++)
-    {
-        if (customRecs[username][i].getName() == recName)
-            return &customRecs[username][i];
-    }
-    return nullptr;
 }
 
 string App::handleAddRecommender(const Command &cmd)
@@ -728,34 +634,6 @@ string App::handleAddRecommender(const Command &cmd)
     customRecs[currentUser.getUsername()].push_back(cr);
 
     return OK;
-}
-
-int App::customMatchScore(const Recipe &r, const vector<string> &list) const
-{
-    int score = 0;
-    map<string, int> ings = r.getIngredients();
-
-    for (int i = 0; i < (int)list.size(); i++)
-    {
-        if (ings.find(list[i]) != ings.end())
-            score++;
-    }
-
-    return score;
-}
-
-vector<Recipe> App::getCustomRecommendations(const vector<string> &list) const
-{
-    vector<Recipe> result;
-    for (const Recipe &r : recipes)
-    {
-        if (customMatchScore(r, list) > 0)
-            result.push_back(r);
-    }
-
-    sortRecipes(result, [this, &list](const Recipe &r)
-                { return -customMatchScore(r, list); });
-    return result;
 }
 
 bool App::recipeHasIngredient(const Recipe &r, string ingName) const
@@ -874,20 +752,6 @@ string App::handleModifyIngredientSuggestion(const Command &cmd)
     return OK;
 }
 
-vector<Recipe> App::getChefRecipesSortedByLikes(string chefUsername) const
-{
-    vector<Recipe> result;
-    for (const Recipe &r : recipes)
-    {
-        if (r.getOwner() == chefUsername)
-            result.push_back(r);
-    }
-
-    sortRecipes(result, [](const Recipe &r)
-                { return -r.getLikes(); });
-    return result;
-}
-
 string App::handleMostLikedReport(const Command &cmd)
 {
     map<string, string> args = cmd.getArgs();
@@ -907,7 +771,13 @@ string App::handleMostLikedReport(const Command &cmd)
         limit = c;
     }
 
-    vector<Recipe> list = getChefRecipesSortedByLikes(currentUser.getUsername());
+    vector<Recipe> chefRecipes;
+    for (const Recipe &r : recipes)
+    {
+        if (r.getOwner() == currentUser.getUsername())
+            chefRecipes.push_back(r);
+    }
+    vector<Recipe> list = MostLikedRecommender().recommend(chefRecipes, ingredients, currentFridge());
 
     if (list.size() == 0)
         return ChefNoRecipeMessage;

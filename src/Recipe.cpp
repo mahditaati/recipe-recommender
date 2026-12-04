@@ -25,11 +25,22 @@ map<string, int> Recipe::getIngredients() const { return ingredients; }
 vector<pair<string, int>> Recipe::getIngredientsOrdered() const { return ingredientsOrdered; }
 vector<string> Recipe::getSteps() const { return steps; }
 
+int Recipe::calculateCalories(const map<string, Ingredient> &allIngredients) const
+{
+    int total = 0;
+    for (const auto &[ingName, amount] : ingredients)
+    {
+        if (allIngredients.find(ingName) != allIngredients.end())
+            total += allIngredients.at(ingName).getTotalCalories(amount);
+    }
+    return total;
+}
+
 int Recipe::getLikes() const { return likes; }
 void Recipe::addLike() { likes++; }
 
 string Recipe::getOwner() const { return owner; }
-void Recipe::setOwner(string owner) { this->owner = owner; }
+void Recipe::setOwner(string newOwner) { owner = newOwner; }
 
 Recipe Recipe::fromCSV(string line)
 {

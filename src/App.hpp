@@ -4,7 +4,7 @@
 #include <map>
 #include <vector>
 #include <string>
-#include <functional>
+#include <memory>
 #include "Ingredient.hpp"
 #include "Recipe.hpp"
 #include "User.hpp"
@@ -60,29 +60,20 @@ private:
     std::string handleGetRecommendations(const Command &cmd);
 
     std::string buildRecipeOutput(const Recipe &r) const;
-    int calculateRecipeCalories(const Recipe &r) const;
 
-    std::vector<Recipe> getMatchRecommendations() const;
-    int missingIngredientCount(const Recipe &r) const;
-    static void sortRecipes(std::vector<Recipe> &list, const std::function<int(const Recipe &)> &key);
-    int missingCost(const Recipe &r) const;
-    std::vector<Recipe> getCostRecommendations() const;
-    std::vector<Recipe> getCalorieRecommendations() const;
     std::string handleGetReport(const Command &cmd);
     std::string handleRefrigeratorStatusReport() const;
     Recipe *findRecipeByName(std::string name);
     std::string handleLike(const Command &cmd);
-    std::vector<Recipe> getMostLikedRecommendations() const;
+    std::vector<std::unique_ptr<Recommender>> builtInRecommenders;
     std::map<std::string, std::vector<CustomRecommender>> customRecs;
+    const Recommender *findRecommender(std::string name) const;
     std::string handleAddRecommender(const Command &cmd);
 
     bool customRecommenderExists(std::string username, std::string recName) const;
-    CustomRecommender *findCustomRecommender(std::string username, std::string recName);
 
     std::vector<std::string> parseCustomIngredientsList(std::string s, bool &ok) const;
 
-    int customMatchScore(const Recipe &r, const std::vector<std::string> &list) const;
-    std::vector<Recipe> getCustomRecommendations(const std::vector<std::string> &list) const;
     std::vector<Suggestion> suggestions;
     std::string handleSuggestion(const Command &cmd);
     std::string handleAddIngredientSuggestion(const Command &cmd);
@@ -91,7 +82,6 @@ private:
     std::string handleModifyIngredientSuggestion(const Command &cmd);
 
     std::string handleMostLikedReport(const Command &cmd);
-    std::vector<Recipe> getChefRecipesSortedByLikes(std::string chefUsername) const;
 };
 
 #endif

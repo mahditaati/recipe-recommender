@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include "Ingredient.hpp"
 
 class Recipe
 {
@@ -15,6 +16,8 @@ public:
     std::map<std::string, int> getIngredients() const;
     std::vector<std::pair<std::string, int>> getIngredientsOrdered() const;
     std::vector<std::string> getSteps() const;
+
+    int calculateCalories(const std::map<std::string, Ingredient> &allIngredients) const;
 
     int getLikes() const;
     void addLike();

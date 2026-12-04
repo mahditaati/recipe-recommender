@@ -10,7 +10,7 @@ const string CategoryVegetables = "Vegetables";
 const string CategoryFruits = "Fruits";
 const string CategoryProtein = "Protein";
 const string CategoryDairy = "Dairy";
-const string CategoryCarbohydratesAndGrains = "Carbohydrates and Grains";
+const string CategoryCarbohydratesAndGrains = "Grains and Carbohydrates";
 const string CategorySpices = "Spices";
 const string CategoryFatsAndOils = "Fats and Oils";
 
@@ -33,6 +33,7 @@ const string TypeKey = "type";
 const string POST = "POST";
 const string PUT = "PUT";
 const string GET = "GET";
+const string DELETE = "DELETE";
 
 const string ChefLower = "chef";
 const string VisitorLower = "visitor";
@@ -75,7 +76,7 @@ const string RefrigeratorStatusType = "refrigerator_status";
 const string RecipeNameLike = "like";
 const string RecipeKey = "recipe";
 const string RecommenderMostLikedLine = "4. Most-liked based recommender";
-const string MostLikedBasedRecommender = "Most-liked based recommender";
+const string MostLikedBasedRecommender = "Most-liked base recommender";
 const string RecipeNameAddRecommender = "add_recommender";
 const string RecipeNameSuggestion = "suggestion";
 const string AddIngredientAction = "add_ingredient";

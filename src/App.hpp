@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include <functional>
 #include "Ingredient.hpp"
 #include "Recipe.hpp"
 #include "User.hpp"
@@ -27,6 +28,9 @@ public:
     string handleCommand(const Command &cmd);
 
 private:
+    bool isValidMethod(const string &method) const;
+    bool commandExists(const Command &cmd) const;
+
     map<string, Ingredient> ingredients;
     vector<Recipe> recipes;
 
@@ -51,7 +55,8 @@ private:
     vector<string> parseRecipeSteps(string s) const;
 
     string handleAddRecipe(const Command &cmd);
-    map<string, int> fridge;
+    map<string, map<string, int>> fridges;
+    const map<string, int> &currentFridge() const;
 
     bool ingredientExists(string name) const;
     bool isNumber(string s) const;
@@ -65,14 +70,13 @@ private:
     int calculateRecipeCalories(const Recipe &r) const;
 
     vector<Recipe> getMatchRecommendations() const;
-    int matchScore(const Recipe &r) const;
+    int missingIngredientCount(const Recipe &r) const;
+    static void sortRecipes(vector<Recipe> &list, const function<int(const Recipe &)> &key);
     int missingCost(const Recipe &r) const;
     vector<Recipe> getCostRecommendations() const;
     vector<Recipe> getCalorieRecommendations() const;
-    int recipeCalories(const Recipe &r) const;
     string handleGetReport(const Command &cmd);
     string handleRefrigeratorStatusReport() const;
-    bool canCook(const Recipe &r) const;
     Recipe *findRecipeByName(string name);
     string handleLike(const Command &cmd);
     vector<Recipe> getMostLikedRecommendations() const;

@@ -1,0 +1,17 @@
+OK
+No item exists in the refrigerator.
+OK
+OK
+OK
+Bad Request
+Bad Request
+Refrigerator inventory for user ali:
+tomato:2
+egg:6
+OK
+OK
+No item exists in the refrigerator.
+OK
+OK
+Permission Denied
+Permission Denied

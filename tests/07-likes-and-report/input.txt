@@ -1,0 +1,20 @@
+POST signup ? role chef username "sara" password "1234"
+GET report ? type most_liked
+POST recipe ? title "Pasta Pomodoro" ingredients "pasta:2;tomato:3;olive oil:1" steps "Boil the pasta;Cook the tomatoes;Mix"
+POST recipe ? title "Egg Toast" ingredients "bread:1;egg:1" steps "Toast the bread;Fry the egg"
+POST recipe ? title "Baked Potato" ingredients "potato:2;butter:1" steps "Bake the potatoes;Add butter"
+POST logout ?
+POST signup ? role visitor username "ali" password "abcd"
+POST like ? recipe "Egg Toast"
+POST like ? recipe "Egg Toast"
+POST like ? recipe "Baked Potato"
+POST like ? recipe "Shakshuka"
+POST like ? recipe "Pizza"
+GET report ? type most_liked
+GET recommendations ? name "Most-liked base recommender"
+POST logout ?
+POST login ? username "sara" password "1234"
+GET report ? type most_liked
+GET report ? type most_liked count 2
+GET report ? type most_liked count 0
+POST like ? recipe "Egg Toast"

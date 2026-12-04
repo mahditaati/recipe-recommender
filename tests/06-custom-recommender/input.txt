@@ -1,0 +1,12 @@
+POST signup ? role visitor username "ali" password "abcd"
+POST add_recommender ? name "cheesy" ingredients "cheese;butter"
+POST add_recommender ? name "cheesy" ingredients "egg"
+POST add_recommender ? name "exotic" ingredients "mango"
+GET recommenders ?
+GET recommendations ? name "cheesy"
+POST logout ?
+POST signup ? role visitor username "mina" password "abcd"
+GET recommendations ? name "cheesy"
+POST logout ?
+POST signup ? role chef username "sara" password "1234"
+POST add_recommender ? name "mine" ingredients "egg"

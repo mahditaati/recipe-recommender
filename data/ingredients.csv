@@ -1,0 +1,20 @@
+name,category,price
+egg,Protein,2
+chicken,Protein,10
+beef,Protein,15
+tomato,Vegetables,2
+onion,Vegetables,1
+lettuce,Vegetables,2
+potato,Vegetables,3
+apple,Fruits,3
+lemon,Fruits,2
+milk,Dairy,4
+cheese,Dairy,5
+yogurt,Dairy,3
+rice,Grains and Carbohydrates,3
+bread,Grains and Carbohydrates,2
+pasta,Grains and Carbohydrates,3
+salt,Spices,1
+pepper,Spices,1
+olive oil,Fats and Oils,4
+butter,Fats and Oils,3

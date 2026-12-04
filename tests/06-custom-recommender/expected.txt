@@ -1,0 +1,41 @@
+OK
+OK
+Already Exists
+Not Found
+recommenders:
+1. cheesy
+2. Most-liked base recommender
+3. Match based recommender
+4. Cost based recommender
+5. Calorie based recommender
+cheesy
+Mac and Cheese: 
+Ingredients: pasta:2, cheese:2, milk:1, butter:1 
+Calories: 770
+Steps:
+Boil the pasta
+Melt the butter and stir in the milk
+Add the cheese until smooth
+Mix with the pasta
+Cheese Toast: 
+Ingredients: bread:2, cheese:1, butter:1 
+Calories: 470
+Steps:
+Butter the bread
+Add the cheese
+Toast until golden
+Fried Rice: 
+Ingredients: rice:2, egg:1, onion:1, butter:1, salt:1 
+Calories: 600
+Steps:
+Cook the rice and let it cool
+Scramble the egg
+Fry the onion in butter
+Add the rice and egg
+Season with salt
+OK
+OK
+Not Found
+OK
+OK
+Permission Denied

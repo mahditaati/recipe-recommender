@@ -1,0 +1,12 @@
+POST signup ? role chef username "sara" password "1234"
+POST logout ?
+POST logout ?
+POST signup ? role visitor username "sara" password "abcd"
+POST login ? username "nobody" password "1234"
+POST login ? username "sara" password "wrong"
+POST login ? username "sara" password "1234"
+POST login ? username "sara" password "1234"
+POST signup ? role visitor username "ali" password "abcd"
+POST logout ?
+POST signup ? role admin username "ali" password "abcd"
+POST signup ? role visitor username "ali" password "abcd"

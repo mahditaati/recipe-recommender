@@ -1,0 +1,14 @@
+GET recommenders ?
+POST signup ? role visitor username "ali" password "abcd"
+GET recommenders ?
+GET recommendations ? name "Calorie based recommender"
+PUT ingredient ? name "egg" amount 1
+PUT ingredient ? name "onion" amount 5
+PUT ingredient ? name "butter" amount 1
+PUT ingredient ? name "salt" amount 3
+GET recommendations ? name "Match based recommender"
+GET recommendations ? name "Cost based recommender"
+GET recommendations ? name "Fastest recommender"
+POST logout ?
+POST signup ? role chef username "sara" password "1234"
+GET recommendations ? name "Calorie based recommender"

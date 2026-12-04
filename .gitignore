@@ -1,9 +1,46 @@
-# build output
-/build/
-/UTWhat2Cook
-*.o
+# Prerequisites
+*.d
 
-# OS / editor files
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Tests
+!tests/**/*.out
+
+# vscode
+.vscode
+
+# Build output
+build/
+recipe-recommender
+
+# OS files
 .DS_Store
-.vscode/
 .idea/

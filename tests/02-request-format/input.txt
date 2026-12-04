@@ -1,0 +1,8 @@
+FETCH recommenders ?
+GET dance ?
+POST signup ?
+POST signup ? role visitor username "ali" password "abcd
+POST   signup   ?   role visitor   username "ali"   password "abcd"
+GET recommenders
+POST logout ?
+POST signup ? role visitor username "reza" password "abcd" color "blue"

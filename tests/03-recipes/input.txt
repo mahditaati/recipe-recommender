@@ -1,0 +1,9 @@
+POST signup ? role chef username "sara" password "1234"
+POST recipe ? title "Lemon Rice" ingredients "rice:2;lemon:1;butter:1" steps "Cook the rice;Stir in butter and lemon"
+POST recipe ? title "Lemon Rice" ingredients "rice:1" steps "Cook the rice"
+POST recipe ? title "Dragon Soup" ingredients "dragon:1" steps "Find a dragon"
+POST recipe ? title "Empty Toast" ingredients "bread:0" steps "Wait"
+POST recipe ? title "No Steps" ingredients "bread:1"
+POST logout ?
+POST signup ? role visitor username "ali" password "abcd"
+POST recipe ? title "Ali Rice" ingredients "rice:1" steps "Cook the rice"

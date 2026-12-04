@@ -1,0 +1,12 @@
+POST signup ? role visitor username "ali" password "abcd"
+POST suggestion ? add_ingredient recipe "Cheese Toast" ingredient "tomato" amount 1
+POST suggestion ? add_ingredient recipe "Cheese Toast" ingredient "cheese" amount 1
+POST suggestion ? add_ingredient recipe "Cheese Toast" ingredient "ham" amount 1
+POST suggestion ? add_ingredient recipe "Pizza" ingredient "tomato" amount 1
+POST suggestion ? add_ingredient recipe "Cheese Toast" ingredient "tomato" amount 0
+POST suggestion ? modify_ingredient recipe "Cheese Toast" ingredient "cheese" amount 2
+POST suggestion ? modify_ingredient recipe "Cheese Toast" ingredient "egg" amount 2
+POST suggestion ? modify_ingredient recipe "Cheese Toast" ingredient "cheese" amount two
+POST logout ?
+POST signup ? role chef username "sara" password "1234"
+POST suggestion ? modify_ingredient recipe "Cheese Toast" ingredient "cheese" amount 2

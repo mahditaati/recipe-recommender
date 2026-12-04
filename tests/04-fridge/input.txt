@@ -1,0 +1,15 @@
+POST signup ? role visitor username "ali" password "abcd"
+GET report ? type refrigerator_status
+PUT ingredient ? name "egg" amount 4
+PUT ingredient ? name tomato amount 2
+PUT ingredient ? name "egg" amount 2
+PUT ingredient ? name "salt" amount 0
+PUT ingredient ? name "salt" amount -1
+GET report ? type refrigerator_status
+POST logout ?
+POST signup ? role visitor username "mina" password "abcd"
+GET report ? type refrigerator_status
+POST logout ?
+POST signup ? role chef username "sara" password "1234"
+PUT ingredient ? name "egg" amount 1
+GET report ? type refrigerator_status

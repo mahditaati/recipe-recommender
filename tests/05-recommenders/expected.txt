@@ -1,0 +1,87 @@
+Permission Denied
+OK
+recommenders:
+1. Most-liked base recommender
+2. Match based recommender
+3. Cost based recommender
+4. Calorie based recommender
+Calorie based recommender
+Apple Yogurt Bowl: 
+Ingredients: apple:1, yogurt:1 
+Calories: 200
+Steps:
+Dice the apple
+Spoon it over the yogurt
+Beef Stew: 
+Ingredients: beef:1, potato:2, onion:1, tomato:1, salt:1, pepper:1 
+Calories: 360
+Steps:
+Brown the beef
+Add the vegetables
+Cover with water
+Simmer for two hours
+Season and serve
+Cheese Toast: 
+Ingredients: bread:2, cheese:1, butter:1 
+Calories: 470
+Steps:
+Butter the bread
+Add the cheese
+Toast until golden
+OK
+OK
+OK
+OK
+Match based recommender
+Fried Rice: 
+Ingredients: rice:2, egg:1, onion:1, butter:1, salt:1 
+Calories: 600
+Steps:
+Cook the rice and let it cool
+Scramble the egg
+Fry the onion in butter
+Add the rice and egg
+Season with salt
+Shakshuka: 
+Ingredients: egg:2, tomato:2, onion:1, olive oil:1, salt:1 
+Calories: 700
+Steps:
+Saute the onion in olive oil
+Add the tomatoes and cook them down
+Crack the eggs on top
+Cover until the eggs set
+Season with salt
+Cheese Toast: 
+Ingredients: bread:2, cheese:1, butter:1 
+Calories: 470
+Steps:
+Butter the bread
+Add the cheese
+Toast until golden
+Cost based recommender
+Fried Rice: 
+Ingredients: rice:2, egg:1, onion:1, butter:1, salt:1 
+Calories: 600
+Steps:
+Cook the rice and let it cool
+Scramble the egg
+Fry the onion in butter
+Add the rice and egg
+Season with salt
+Apple Yogurt Bowl: 
+Ingredients: apple:1, yogurt:1 
+Calories: 200
+Steps:
+Dice the apple
+Spoon it over the yogurt
+Cheese Toast: 
+Ingredients: bread:2, cheese:1, butter:1 
+Calories: 470
+Steps:
+Butter the bread
+Add the cheese
+Toast until golden
+Not Found
+OK
+OK
+Permission Denied

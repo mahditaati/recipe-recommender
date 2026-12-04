@@ -1,0 +1,44 @@
+OK
+This chef has no recipe.
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+Not Found
+Permission Denied
+Most-liked base recommender
+Egg Toast: 
+Ingredients: bread:1, egg:1 
+Calories: 350
+Steps:
+Toast the bread
+Fry the egg
+Shakshuka: 
+Ingredients: egg:2, tomato:2, onion:1, olive oil:1, salt:1 
+Calories: 700
+Steps:
+Saute the onion in olive oil
+Add the tomatoes and cook them down
+Crack the eggs on top
+Cover until the eggs set
+Season with salt
+Baked Potato: 
+Ingredients: potato:2, butter:1 
+Calories: 170
+Steps:
+Bake the potatoes
+Add butter
+OK
+OK
+1. Egg Toast: 2 likes
+2. Baked Potato: 1 likes
+3. Pasta Pomodoro: 0 likes
+1. Egg Toast: 2 likes
+2. Baked Potato: 1 likes
+Bad Request
+Permission Denied

@@ -3,6 +3,9 @@
 #include "constants.hpp"
 #include <algorithm>
 #include <fstream>
+#include <stdexcept>
+
+using namespace std;
 
 App::App()
 {
@@ -22,6 +25,8 @@ void App::addRecipe(Recipe recipe)
 void App::loadIngredients(string path)
 {
     ifstream file(path);
+    if (!file)
+        throw runtime_error("cannot open " + path);
     string line;
 
     getline(file, line);
@@ -36,6 +41,8 @@ void App::loadIngredients(string path)
 void App::loadRecipes(string path)
 {
     ifstream file(path);
+    if (!file)
+        throw runtime_error("cannot open " + path);
     string line;
 
     getline(file, line);
@@ -44,16 +51,6 @@ void App::loadRecipes(string path)
     {
         addRecipe(Recipe::fromCSV(line));
     }
-}
-
-int App::ingredientsCount() const
-{
-    return ingredients.size();
-}
-
-int App::recipesCount() const
-{
-    return recipes.size();
 }
 
 bool App::usernameExists(string username) const
@@ -68,18 +65,18 @@ bool App::usernameExists(string username) const
 
 bool App::isValidQuoted(string s) const
 {
-    if (s.size() < Two)
+    if (s.size() < 2)
         return false;
-    if (s[DefaultIntValue] != DoubleQuoteStr[DefaultIntValue])
+    if (s[0] != DoubleQuoteStr[0])
         return false;
-    if (s[s.size() - One] != DoubleQuoteStr[DefaultIntValue])
+    if (s[s.size() - 1] != DoubleQuoteStr[0])
         return false;
     return true;
 }
 
 string App::removeQuotes(string s) const
 {
-    return s.substr(One, s.size() - Two);
+    return s.substr(1, s.size() - 2);
 }
 
 User *App::findUser(string username)
@@ -89,7 +86,7 @@ User *App::findUser(string username)
         if (users[i].getUsername() == username)
             return &users[i];
     }
-    return NULL;
+    return nullptr;
 }
 
 string App::handleSignup(const Command &cmd)
@@ -174,7 +171,7 @@ string App::handleLogin(const Command &cmd)
     return OK;
 }
 
-string App::handleLogout(const Command &cmd)
+string App::handleLogout(const Command &)
 {
     if (!loggedIn)
         return PermissionDenied;
@@ -193,58 +190,6 @@ bool App::recipeTitleExists(string title) const
             return true;
     }
     return false;
-}
-
-map<string, int> App::parseRecipeIngredients(string s, bool &ok) const
-{
-    map<string, int> result;
-    ok = true;
-
-    if (s == EmptyString)
-    {
-        ok = false;
-        return result;
-    }
-
-    vector<string> items = split(s, ';');
-
-    for (string item : items)
-    {
-        vector<string> p = split(item, ':');
-        if (p.size() != Two)
-        {
-            ok = false;
-            return map<string, int>();
-        }
-
-        if (p[DefaultIntValue] == EmptyString || p[One] == EmptyString)
-        {
-            ok = false;
-            return map<string, int>();
-        }
-
-        if (!isNumber(p[One]))
-        {
-            ok = false;
-            return map<string, int>();
-        }
-
-        int amount = stoi(p[One]);
-        if (amount <= DefaultIntValue)
-        {
-            ok = false;
-            return map<string, int>();
-        }
-
-        result[p[DefaultIntValue]] = amount;
-    }
-
-    return result;
-}
-
-vector<string> App::parseRecipeSteps(string s) const
-{
-    return split(s, ';');
 }
 
 string App::handleAddRecipe(const Command &cmd)
@@ -278,8 +223,8 @@ string App::handleAddRecipe(const Command &cmd)
     string ingStr = removeQuotes(ingRaw);
     string stepsStr = removeQuotes(stepsRaw);
 
-    if (stepsStr.size() > DefaultIntValue && stepsStr[stepsStr.size() - One] == '\r')
-        stepsStr = stepsStr.substr(DefaultIntValue, stepsStr.size() - One);
+    if (stepsStr.size() > 0 && stepsStr[stepsStr.size() - 1] == '\r')
+        stepsStr = stepsStr.substr(0, stepsStr.size() - 1);
 
     if (title == EmptyString || ingStr == EmptyString || stepsStr == EmptyString)
         return BadRequest;
@@ -290,7 +235,7 @@ string App::handleAddRecipe(const Command &cmd)
     map<string, int> ingMap;
 
     vector<string> items = split(ingStr, ';');
-    if (items.size() == DefaultIntValue)
+    if (items.size() == 0)
         return BadRequest;
 
     for (string item : items)
@@ -299,28 +244,28 @@ string App::handleAddRecipe(const Command &cmd)
             return BadRequest;
 
         vector<string> p = split(item, ':');
-        if (p.size() != Two)
+        if (p.size() != 2)
             return BadRequest;
-        if (p[DefaultIntValue] == EmptyString || p[One] == EmptyString)
+        if (p[0] == EmptyString || p[1] == EmptyString)
             return BadRequest;
-        if (!isNumber(p[One]))
-            return BadRequest;
-
-        int amount = stoi(p[One]);
-        if (amount <= DefaultIntValue)
+        if (!isNumber(p[1]))
             return BadRequest;
 
-        if (ingMap.find(p[DefaultIntValue]) != ingMap.end())
+        int amount = stoi(p[1]);
+        if (amount <= 0)
             return BadRequest;
-        if (!ingredientExists(p[DefaultIntValue]))
+
+        if (ingMap.find(p[0]) != ingMap.end())
+            return BadRequest;
+        if (!ingredientExists(p[0]))
             return NotFound;
 
-        ordered.push_back({p[DefaultIntValue], amount});
-        ingMap[p[DefaultIntValue]] = amount;
+        ordered.push_back({p[0], amount});
+        ingMap[p[0]] = amount;
     }
 
     vector<string> steps = split(stepsStr, ';');
-    if (steps.size() == DefaultIntValue)
+    if (steps.size() == 0)
         return BadRequest;
     for (string st : steps)
     {
@@ -378,7 +323,7 @@ string App::handlePutIngredient(const Command &cmd)
         return BadRequest;
 
     int amount = stoi(amountStr);
-    if (amount <= DefaultIntValue)
+    if (amount <= 0)
         return BadRequest;
 
     if (!ingredientExists(name))
@@ -389,7 +334,7 @@ string App::handlePutIngredient(const Command &cmd)
     return OK;
 }
 
-string App::handleGetRecommenders(const Command &cmd)
+string App::handleGetRecommenders(const Command &)
 {
     if (!loggedIn)
         return PermissionDenied;
@@ -456,7 +401,7 @@ string App::handleGetRecommendations(const Command &cmd)
     for (int i = 0; i < limit; i++)
     {
         out += buildRecipeOutput(recs[i]);
-        if (i != limit - One)
+        if (i != limit - 1)
             out += Newline;
     }
 
@@ -497,7 +442,7 @@ void App::sortRecipes(vector<Recipe> &list, const function<int(const Recipe &)> 
 
 int App::calculateRecipeCalories(const Recipe &r) const
 {
-    int total = DefaultIntValue;
+    int total = 0;
     map<string, int> ings = r.getIngredients();
 
     for (auto it = ings.begin(); it != ings.end(); it++)
@@ -526,7 +471,7 @@ string App::buildRecipeOutput(const Recipe &r) const
     for (int i = 0; i < (int)ings.size(); i++)
     {
         out += ings[i].first + ":" + to_string(ings[i].second);
-        if (i != (int)ings.size() - One)
+        if (i != (int)ings.size() - 1)
             out += CommaSpace;
     }
     out += SpaceNewline;
@@ -539,7 +484,7 @@ string App::buildRecipeOutput(const Recipe &r) const
     for (int i = 0; i < (int)steps.size(); i++)
     {
         out += steps[i];
-        if (i != (int)steps.size() - One)
+        if (i != (int)steps.size() - 1)
             out += Newline;
     }
 
@@ -548,7 +493,7 @@ string App::buildRecipeOutput(const Recipe &r) const
 
 int App::missingCost(const Recipe &r) const
 {
-    int total = DefaultIntValue;
+    int total = 0;
     map<string, int> ings = r.getIngredients();
 
     for (auto it = ings.begin(); it != ings.end(); it++)
@@ -556,17 +501,12 @@ int App::missingCost(const Recipe &r) const
         string ingName = it->first;
         int need = it->second;
 
-        if (ingredients.find(ingName) == ingredients.end())
-        {
-            return HugeCost;
-        }
-
-        int have = DefaultIntValue;
+        int have = 0;
         if (currentFridge().find(ingName) != currentFridge().end())
             have = currentFridge().at(ingName);
 
         int missing = need - have;
-        if (missing > DefaultIntValue)
+        if (missing > 0)
         {
             total += missing * ingredients.at(ingName).getPrice();
         }
@@ -593,12 +533,12 @@ vector<Recipe> App::getCalorieRecommendations() const
 
 string App::handleRefrigeratorStatusReport() const
 {
-    if (currentFridge().size() == DefaultIntValue)
+    if (currentFridge().size() == 0)
         return RefrigeratorEmptyMessage;
 
     string out = RefrigeratorInventoryPrefix + currentUser.getUsername() + RefrigeratorInventorySuffix;
 
-    int cnt = DefaultIntValue;
+    int cnt = 0;
     for (auto it = currentFridge().rbegin(); it != currentFridge().rend(); it++)
     {
         out += it->first + ":" + to_string(it->second);
@@ -646,7 +586,7 @@ Recipe *App::findRecipeByName(string name)
         if (recipes[i].getName() == name)
             return &recipes[i];
     }
-    return NULL;
+    return nullptr;
 }
 
 string App::handleLike(const Command &cmd)
@@ -669,7 +609,7 @@ string App::handleLike(const Command &cmd)
         return BadRequest;
 
     Recipe *r = findRecipeByName(recipeName);
-    if (r == NULL)
+    if (r == nullptr)
         return NotFound;
 
     r->addLike();
@@ -696,7 +636,7 @@ vector<string> App::parseCustomIngredientsList(string s, bool &ok) const
     }
 
     vector<string> items = split(s, ';');
-    if (items.size() == DefaultIntValue)
+    if (items.size() == 0)
     {
         ok = false;
         return vector<string>();
@@ -732,14 +672,14 @@ bool App::customRecommenderExists(string username, string recName) const
 CustomRecommender *App::findCustomRecommender(string username, string recName)
 {
     if (customRecs.find(username) == customRecs.end())
-        return NULL;
+        return nullptr;
 
     for (int i = 0; i < (int)customRecs[username].size(); i++)
     {
         if (customRecs[username][i].getName() == recName)
             return &customRecs[username][i];
     }
-    return NULL;
+    return nullptr;
 }
 
 string App::handleAddRecommender(const Command &cmd)
@@ -792,7 +732,7 @@ string App::handleAddRecommender(const Command &cmd)
 
 int App::customMatchScore(const Recipe &r, const vector<string> &list) const
 {
-    int score = DefaultIntValue;
+    int score = 0;
     map<string, int> ings = r.getIngredients();
 
     for (int i = 0; i < (int)list.size(); i++)
@@ -872,11 +812,11 @@ string App::handleAddIngredientSuggestion(const Command &cmd)
         return BadRequest;
 
     int amount = stoi(amountStr);
-    if (amount <= DefaultIntValue)
+    if (amount <= 0)
         return BadRequest;
 
     Recipe *r = findRecipeByName(recipeName);
-    if (r == NULL)
+    if (r == nullptr)
         return NotFound;
 
     if (!ingredientExists(ingName) || recipeHasIngredient(*r, ingName))
@@ -918,11 +858,11 @@ string App::handleModifyIngredientSuggestion(const Command &cmd)
         return BadRequest;
 
     int amount = stoi(amountStr);
-    if (amount <= DefaultIntValue)
+    if (amount <= 0)
         return BadRequest;
 
     Recipe *r = findRecipeByName(recipeName);
-    if (r == NULL)
+    if (r == nullptr)
         return NotFound;
 
     if (!ingredientExists(ingName) || !recipeHasIngredient(*r, ingName))
@@ -961,7 +901,7 @@ string App::handleMostLikedReport(const Command &cmd)
             return BadRequest;
 
         int c = stoi(cntStr);
-        if (c <= DefaultIntValue)
+        if (c <= 0)
             return BadRequest;
 
         limit = c;
@@ -969,7 +909,7 @@ string App::handleMostLikedReport(const Command &cmd)
 
     vector<Recipe> list = getChefRecipesSortedByLikes(currentUser.getUsername());
 
-    if (list.size() == DefaultIntValue)
+    if (list.size() == 0)
         return ChefNoRecipeMessage;
 
     if (limit == -1 || limit > (int)list.size())
@@ -979,8 +919,8 @@ string App::handleMostLikedReport(const Command &cmd)
 
     for (int i = 0; i < limit; i++)
     {
-        out += to_string(i + One) + DotSpace + list[i].getName() + ": " + to_string(list[i].getLikes()) + LikesSuffix;
-        if (i != limit - One)
+        out += to_string(i + 1) + DotSpace + list[i].getName() + ": " + to_string(list[i].getLikes()) + LikesSuffix;
+        if (i != limit - 1)
             out += Newline;
     }
 
@@ -995,17 +935,17 @@ bool App::isValidMethod(const string &method) const
 bool App::commandExists(const Command &cmd) const
 {
     static const map<string, string> methodOf = {
-        {RecipeNameSignup, POST},
-        {RecipeNameLogin, POST},
-        {RecipeNameLogout, POST},
-        {RecipeNameRecipe, POST},
-        {RecipeNameIngredient, PUT},
-        {RecipeNameRecommenders, GET},
-        {RecipeNameRecommendations, GET},
-        {RecipeNameReport, GET},
-        {RecipeNameLike, POST},
-        {RecipeNameAddRecommender, POST},
-        {RecipeNameSuggestion, POST},
+        {CommandSignup, POST},
+        {CommandLogin, POST},
+        {CommandLogout, POST},
+        {CommandRecipe, POST},
+        {CommandIngredient, PUT},
+        {CommandRecommenders, GET},
+        {CommandRecommendations, GET},
+        {CommandReport, GET},
+        {CommandLike, POST},
+        {CommandAddRecommender, POST},
+        {CommandSuggestion, POST},
     };
 
     auto it = methodOf.find(cmd.getName());
@@ -1028,27 +968,27 @@ string App::handleCommand(const Command &cmd)
     if (!commandExists(cmd))
         return NotFound;
 
-    if (cmd.getName() == RecipeNameSignup)
+    if (cmd.getName() == CommandSignup)
         return handleSignup(cmd);
-    if (cmd.getName() == RecipeNameLogin)
+    if (cmd.getName() == CommandLogin)
         return handleLogin(cmd);
-    if (cmd.getName() == RecipeNameLogout)
+    if (cmd.getName() == CommandLogout)
         return handleLogout(cmd);
-    if (cmd.getName() == RecipeNameRecipe)
+    if (cmd.getName() == CommandRecipe)
         return handleAddRecipe(cmd);
-    if (cmd.getName() == RecipeNameIngredient)
+    if (cmd.getName() == CommandIngredient)
         return handlePutIngredient(cmd);
-    if (cmd.getName() == RecipeNameRecommenders)
+    if (cmd.getName() == CommandRecommenders)
         return handleGetRecommenders(cmd);
-    if (cmd.getName() == RecipeNameRecommendations)
+    if (cmd.getName() == CommandRecommendations)
         return handleGetRecommendations(cmd);
-    if (cmd.getName() == RecipeNameReport)
+    if (cmd.getName() == CommandReport)
         return handleGetReport(cmd);
-    if (cmd.getName() == RecipeNameLike)
+    if (cmd.getName() == CommandLike)
         return handleLike(cmd);
-    if (cmd.getName() == RecipeNameAddRecommender)
+    if (cmd.getName() == CommandAddRecommender)
         return handleAddRecommender(cmd);
-    if (cmd.getName() == RecipeNameSuggestion)
+    if (cmd.getName() == CommandSuggestion)
         return handleSuggestion(cmd);
 
     return NotFound;

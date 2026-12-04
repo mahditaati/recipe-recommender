@@ -1,5 +1,7 @@
 #include "CustomRecommender.hpp"
 
+using namespace std;
+
 CustomRecommender::CustomRecommender()
 {
     name = "";

@@ -1,5 +1,7 @@
 #include "Command.hpp"
 
+using namespace std;
+
 Command::Command()
 {
     method = "";

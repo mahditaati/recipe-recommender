@@ -4,22 +4,20 @@
 #include <string>
 #include <map>
 
-using namespace std;
-
 class Command
 {
 public:
     Command();
-    Command(string method, string name, map<string, string> args);
+    Command(std::string method, std::string name, std::map<std::string, std::string> args);
 
-    string getMethod() const;
-    string getName() const;
-    map<string, string> getArgs() const;
+    std::string getMethod() const;
+    std::string getName() const;
+    std::map<std::string, std::string> getArgs() const;
 
 private:
-    string method;
-    string name;
-    map<string, string> args;
+    std::string method;
+    std::string name;
+    std::map<std::string, std::string> args;
 };
 
 #endif

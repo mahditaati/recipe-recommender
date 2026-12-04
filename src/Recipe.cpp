@@ -1,6 +1,8 @@
 #include "Recipe.hpp"
 #include "Utils.hpp"
 
+using namespace std;
+
 Recipe::Recipe()
 {
     name = "";

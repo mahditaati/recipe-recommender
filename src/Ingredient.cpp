@@ -1,11 +1,13 @@
 #include "Ingredient.hpp"
 #include "constants.hpp"
 
+using namespace std;
+
 Ingredient::Ingredient()
 {
     name = EmptyString;
     category = EmptyString;
-    price = DefaultIntValue;
+    price = 0;
 }
 
 Ingredient::Ingredient(string name, string category, int price)
@@ -35,7 +37,7 @@ int Ingredient::getCaloriesPerUnit() const
         return CaloriesSpices;
     if (category == CategoryFatsAndOils)
         return CaloriesFatsAndOils;
-    return DefaultIntValue;
+    return 0;
 }
 
 int Ingredient::getTotalCalories(int amount) const

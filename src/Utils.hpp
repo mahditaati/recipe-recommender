@@ -3,11 +3,7 @@
 
 #include <string>
 #include <vector>
-#include <map>
 
-using namespace std;
-
-vector<string> split(string s, char delimiter);
-map<string,int> parseIngredientsString(string s);
+std::vector<std::string> split(std::string s, char delimiter);
 
 #endif

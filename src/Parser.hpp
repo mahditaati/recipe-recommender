@@ -6,17 +6,15 @@
 #include <vector>
 #include "Command.hpp"
 
-using namespace std;
-
 class Parser
 {
 public:
-    static bool parseLine(string line, Command &cmd);
+    static bool parseLine(std::string line, Command &cmd);
 
 private:
-    static string trim(string s);
-    static vector<string> tokenize(string s, bool &ok);
-    static map<string, string> parseArgs(const vector<string> &tokens, int startIndex, bool &ok);
+    static std::string trim(std::string s);
+    static std::vector<std::string> tokenize(std::string s, bool &ok);
+    static std::map<std::string, std::string> parseArgs(const std::vector<std::string> &tokens, int startIndex, bool &ok);
 };
 
 #endif

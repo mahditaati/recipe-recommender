@@ -3,25 +3,23 @@
 
 #include <string>
 
-using namespace std;
-
 class Suggestion
 {
 public:
     Suggestion();
-    Suggestion(string username, string action, string recipeName, string ingredientName, int amount);
+    Suggestion(std::string username, std::string action, std::string recipeName, std::string ingredientName, int amount);
 
-    string getUsername() const;
-    string getAction() const;
-    string getRecipeName() const;
-    string getIngredientName() const;
+    std::string getUsername() const;
+    std::string getAction() const;
+    std::string getRecipeName() const;
+    std::string getIngredientName() const;
     int getAmount() const;
 
 private:
-    string username;
-    string action;
-    string recipeName;
-    string ingredientName;
+    std::string username;
+    std::string action;
+    std::string recipeName;
+    std::string ingredientName;
     int amount;
 };
 

@@ -1,5 +1,7 @@
 #include "Suggestion.hpp"
 
+using namespace std;
+
 Suggestion::Suggestion()
 {
     username = "";

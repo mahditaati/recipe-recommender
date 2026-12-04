@@ -4,20 +4,18 @@
 #include <string>
 #include <vector>
 
-using namespace std;
-
 class CustomRecommender
 {
 public:
     CustomRecommender();
-    CustomRecommender(string name, vector<string> ingredients);
+    CustomRecommender(std::string name, std::vector<std::string> ingredients);
 
-    string getName() const;
-    vector<string> getIngredients() const;
+    std::string getName() const;
+    std::vector<std::string> getIngredients() const;
 
 private:
-    string name;
-    vector<string> ingredients;
+    std::string name;
+    std::vector<std::string> ingredients;
 };
 
 #endif

@@ -2,21 +2,20 @@
 #define USER_HPP
 
 #include <string>
-using namespace std;
 
 class User {
 public:
     User();
-    User(string username, string password, string role);
+    User(std::string username, std::string password, std::string role);
 
-    string getUsername() const;
-    string getPassword() const;
-    string getRole() const;
+    std::string getUsername() const;
+    std::string getPassword() const;
+    std::string getRole() const;
 
 private:
-    string username;
-    string password;
-    string role;
+    std::string username;
+    std::string password;
+    std::string role;
 };
 
 #endif

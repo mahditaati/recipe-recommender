@@ -1,5 +1,7 @@
 #include "Parser.hpp"
 
+using namespace std;
+
 string Parser::trim(string s)
 {
     int start = 0;
@@ -130,8 +132,6 @@ bool Parser::parseLine(string line, Command &cmd)
             return false;
 
         string action = tokens[qIndex + 1];
-        args[action] = "1";
-
         args = parseArgs(tokens, qIndex + 2, argsOk);
         if (!argsOk)
             return false;

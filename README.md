@@ -112,3 +112,7 @@ data/     sample ingredients and recipes
 tests/    test inputs and expected outputs (tests/run_tests.sh)
 Makefile
 ```
+
+## License
+
+MIT, see `LICENSE`.

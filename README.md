@@ -1,6 +1,6 @@
 # Recipe Recommender
 
-[![build](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml/badge.svg)](https://github.com/mahditaati/recipe-recommender-cpp/actions/workflows/build.yml)
+[![build](https://github.com/mahditaati/recipe-recommender/actions/workflows/build.yml/badge.svg)](https://github.com/mahditaati/recipe-recommender/actions/workflows/build.yml)
 
 A command-line recipe app in C++20. Chefs add recipes, visitors add what they have
 in their fridge and get recipe suggestions.
